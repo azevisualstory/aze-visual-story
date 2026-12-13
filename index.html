@@ -560,6 +560,16 @@
       renderWorks(button.dataset.filter);
     });
 
+    // Jika cover tidak ketemu, coba akhiran nama file yang lain
+    function tryCover(img) {
+      const variants = [".png.png", ".jpg", ".jpeg", ".PNG", ".JPG", ".webp", ".jpg.jpg"];
+      const base = img.dataset.base || (img.dataset.base = img.getAttribute("src").replace(/\.png$/, ""));
+      const i = Number(img.dataset.try || 0);
+      if (i >= variants.length) return;
+      img.dataset.try = i + 1;
+      img.src = base + variants[i];
+    }
+
     function renderWorks(active = "all") {
       const list = WORKS_DATA.filter(work => active === "all" || work.filter === active);
       worksGrid.innerHTML = list.map(work => `
@@ -569,10 +579,11 @@
           rel="noopener noreferrer" 
           class="group block bg-[#0A0A0A] border border-white/10 text-white rounded-xl overflow-hidden hover:border-white/50 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-[0_16px_35px_rgba(0,0,0,0.5)]"
         >
-          <div class="relative w-full aspect-[4/5] overflow-hidden bg-black">
+          <div class="relative w-full aspect-square overflow-hidden bg-black">
             <img 
               src="${work.cover}" 
               alt="${work.title}" 
+              onerror="tryCover(this)"
               loading="lazy" 
               class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
